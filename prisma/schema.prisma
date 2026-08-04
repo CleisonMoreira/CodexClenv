@@ -1,0 +1,276 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus { WAITING_INFORMATION WAITING_PRODUCTION IN_PRODUCTION READY SHIPPED COMPLETED CANCELED }
+enum StockMovementType { PURCHASE CONSUMPTION ADJUSTMENT RESERVATION REVERSAL }
+enum ComponentKind { MATERIAL PRODUCT SERVICE }
+
+model Business {
+  id String @id @default(cuid())
+  name String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  users User[]
+  customers Customer[]
+  suppliers Supplier[]
+  materials Material[]
+  products Product[]
+  salesChannels SalesChannel[]
+  orders Order[]
+}
+
+model User {
+  id String @id @default(cuid())
+  businessId String
+  name String
+  email String
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  @@unique([businessId, email])
+}
+
+model Customer {
+  id String @id @default(cuid())
+  businessId String
+  name String
+  phone String?
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  orders Order[]
+  @@index([businessId, name])
+}
+
+model Supplier {
+  id String @id @default(cuid())
+  businessId String
+  name String
+  phone String?
+  website String?
+  deliveryLeadDays Int?
+  notes String?
+  active Boolean @default(true)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  materials Material[]
+  purchases MaterialPurchase[]
+  @@index([businessId, name])
+}
+
+model Material {
+  id String @id @default(cuid())
+  businessId String
+  supplierId String?
+  name String
+  category String
+  purchaseUnit String
+  consumptionUnit String
+  conversionFactor Decimal
+  currentStock Decimal
+  minimumStock Decimal
+  averageUnitCostCents Int
+  location String?
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  supplier Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  components ProductComponent[]
+  purchaseItems MaterialPurchaseItem[]
+  movements StockMovement[]
+  @@unique([businessId, name])
+  @@index([businessId, currentStock])
+}
+
+model MaterialPurchase {
+  id String @id @default(cuid())
+  supplierId String
+  purchasedAt DateTime
+  shippingCents Int @default(0)
+  discountCents Int @default(0)
+  totalCents Int
+  status String
+  receiptUrl String?
+  supplier Supplier @relation(fields: [supplierId], references: [id])
+  items MaterialPurchaseItem[]
+  @@index([supplierId, purchasedAt])
+}
+
+model MaterialPurchaseItem {
+  id String @id @default(cuid())
+  purchaseId String
+  materialId String
+  quantity Decimal
+  unitCostCents Int
+  purchase MaterialPurchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  material Material @relation(fields: [materialId], references: [id])
+  @@index([materialId])
+}
+
+model StockMovement {
+  id String @id @default(cuid())
+  materialId String
+  type StockMovementType
+  quantity Decimal
+  unitCostCents Int?
+  referenceType String?
+  referenceId String?
+  notes String?
+  occurredAt DateTime @default(now())
+  material Material @relation(fields: [materialId], references: [id])
+  @@index([materialId, occurredAt])
+  @@index([referenceType, referenceId])
+}
+
+model Product {
+  id String @id @default(cuid())
+  businessId String
+  name String
+  category String
+  description String?
+  sku String
+  imageUrl String?
+  isPersonalized Boolean @default(false)
+  isKit Boolean @default(false)
+  productionTimeMinutes Int @default(0)
+  defaultPriceCents Int
+  readyStock Int @default(0)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  components ProductComponent[] @relation("ComponentOwner")
+  usedInComponents ProductComponent[] @relation("ChildProduct")
+  orderItems OrderItem[]
+  @@unique([businessId, sku])
+  @@index([businessId, category, active])
+}
+
+model ProductComponent {
+  id String @id @default(cuid())
+  productId String
+  kind ComponentKind
+  materialId String?
+  childProductId String?
+  description String?
+  quantity Decimal
+  wasteBasisPoints Int @default(0)
+  serviceUnitCostCents Int?
+  product Product @relation("ComponentOwner", fields: [productId], references: [id], onDelete: Cascade)
+  material Material? @relation(fields: [materialId], references: [id])
+  childProduct Product? @relation("ChildProduct", fields: [childProductId], references: [id])
+  @@index([productId])
+  @@index([materialId])
+  @@index([childProductId])
+}
+
+model SalesChannel {
+  id String @id @default(cuid())
+  businessId String
+  name String
+  active Boolean @default(true)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  feeRules ChannelFeeRule[]
+  orders Order[]
+  @@unique([businessId, name])
+}
+
+model ChannelFeeRule {
+  id String @id @default(cuid())
+  channelId String
+  name String
+  minimumPriceCents Int
+  maximumPriceCents Int?
+  percentageFeeBasisPoints Int
+  paymentFeeBasisPoints Int @default(0)
+  fixedFeeCents Int @default(0)
+  validFrom DateTime
+  validUntil DateTime?
+  active Boolean @default(true)
+  notes String?
+  channel SalesChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  orders Order[]
+  @@index([channelId, validFrom, validUntil])
+  @@index([channelId, minimumPriceCents, maximumPriceCents])
+}
+
+model Order {
+  id String @id @default(cuid())
+  businessId String
+  customerId String?
+  channelId String
+  appliedFeeRuleId String?
+  orderNumber String
+  externalOrderNumber String?
+  saleDate DateTime
+  shippingDeadline DateTime?
+  status OrderStatus
+  grossAmountCents Int
+  discountAmountCents Int @default(0)
+  sellerShippingCostCents Int @default(0)
+  percentageFeeCents Int @default(0)
+  paymentFeeCents Int @default(0)
+  fixedFeeCents Int @default(0)
+  taxAmountCents Int @default(0)
+  advertisingCostCents Int @default(0)
+  productCostCents Int
+  estimatedProfitCents Int
+  appliedFeeSnapshot Json
+  notes String?
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id])
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  channel SalesChannel @relation(fields: [channelId], references: [id])
+  appliedFeeRule ChannelFeeRule? @relation(fields: [appliedFeeRuleId], references: [id], onDelete: SetNull)
+  items OrderItem[]
+  @@unique([businessId, orderNumber])
+  @@index([businessId, saleDate])
+  @@index([businessId, status, shippingDeadline])
+}
+
+model OrderItem {
+  id String @id @default(cuid())
+  orderId String
+  productId String
+  quantity Int
+  unitPriceCents Int
+  unitCostSnapshotCents Int
+  productSnapshot Json
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+  personalization OrderPersonalization?
+  tasks ProductionTask[]
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderPersonalization {
+  id String @id @default(cuid())
+  orderItemId String @unique
+  babyName String?
+  font String?
+  embroideryColor String?
+  fabricColor String?
+  theme String?
+  design String?
+  position String?
+  referenceImageUrl String?
+  notes String?
+  confirmedAt DateTime?
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+}
+
+model ProductionTask {
+  id String @id @default(cuid())
+  orderItemId String
+  stage String
+  priority Int @default(0)
+  startedAt DateTime?
+  completedAt DateTime?
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  @@index([stage, priority])
+}
