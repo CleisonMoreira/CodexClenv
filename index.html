@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Painel de gestão para ateliês de bordado." />
+    <title>Fio a Fio — Gestão do ateliê</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Fio a Fio - início">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span><strong>Fio a Fio</strong><small>Gestão do ateliê</small></span>
+      </a>
+
+      <nav aria-label="Navegação principal">
+        <p class="nav-label">MENU</p>
+        <a class="nav-item active" href="#"><span>⌂</span> Visão geral</a>
+        <a class="nav-item" href="#pedidos"><span>▣</span> Pedidos <b>8</b></a>
+        <a class="nav-item" href="#produtos"><span>◇</span> Produtos</a>
+        <a class="nav-item" href="#materiais"><span>▤</span> Materiais</a>
+        <a class="nav-item" href="#fornecedores"><span>♙</span> Fornecedores</a>
+        <p class="nav-label">FINANCEIRO</p>
+        <a class="nav-item" href="#custos"><span>◎</span> Custos & preços</a>
+        <a class="nav-item" href="#taxas"><span>％</span> Taxas de venda</a>
+        <a class="nav-item" href="#relatorios"><span>↗</span> Relatórios</a>
+      </nav>
+
+      <div class="sidebar-tip">
+        <span>✦</span>
+        <strong>Dica da semana</strong>
+        <p>Revise o preço das linhas antes de calcular novos produtos.</p>
+        <a href="#materiais">Revisar materiais →</a>
+      </div>
+      <button class="profile" type="button">
+        <span class="avatar">MA</span><span><strong>Maria Almeida</strong><small>Ateliê da Maria</small></span><span>⋮</span>
+      </button>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p>Terça-feira, 04 de agosto</p>
+          <h1>Bom dia, Maria! <span>✦</span></h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" aria-label="Notificações">♢<i></i></button>
+          <button class="primary" id="new-order">＋ Novo pedido</button>
+        </div>
+      </header>
+
+      <section class="metrics" aria-label="Resumo financeiro">
+        <article class="metric">
+          <div class="metric-top"><span class="metric-icon lilac">▣</span><span class="trend up">↗ 12,5%</span></div>
+          <p>Vendas no mês</p><strong>R$ 4.280,00</strong><small>comparado a julho</small>
+        </article>
+        <article class="metric">
+          <div class="metric-top"><span class="metric-icon peach">◎</span><span class="trend up">↗ 8,2%</span></div>
+          <p>Lucro estimado</p><strong>R$ 2.146,40</strong><small>50,1% de margem</small>
+        </article>
+        <article class="metric">
+          <div class="metric-top"><span class="metric-icon mint">▤</span><span class="trend neutral">18 itens</span></div>
+          <p>Pedidos em aberto</p><strong>8</strong><small>3 para entregar esta semana</small>
+        </article>
+        <article class="metric alert-card">
+          <div class="metric-top"><span class="metric-icon yellow">!</span><span class="trend warn">Atenção</span></div>
+          <p>Estoque baixo</p><strong>5 itens</strong><small>precisam de reposição</small>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel sales-panel">
+          <div class="panel-head">
+            <div><h2>Vendas & lucro</h2><p>Acompanhe o desempenho do ateliê</p></div>
+            <select aria-label="Período do gráfico"><option>Últimos 6 meses</option></select>
+          </div>
+          <div class="legend"><span><i class="dot purple"></i> Vendas</span><span><i class="dot coral"></i> Lucro</span></div>
+          <div class="chart" aria-label="Gráfico de vendas e lucro dos últimos seis meses">
+            <div class="y-axis"><span>5 mil</span><span>4 mil</span><span>3 mil</span><span>2 mil</span><span>1 mil</span><span>0</span></div>
+            <div class="plot">
+              <div class="grid-lines"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <svg viewBox="0 0 600 190" preserveAspectRatio="none" role="img">
+                <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7867b7" stop-opacity=".2"/><stop offset="1" stop-color="#7867b7" stop-opacity="0"/></linearGradient></defs>
+                <path class="area" d="M0,140 C40,132 70,115 120,122 S195,77 240,91 S320,51 360,72 S440,25 480,45 S555,20 600,29 L600,190 L0,190 Z"/>
+                <path class="sales-line" d="M0,140 C40,132 70,115 120,122 S195,77 240,91 S320,51 360,72 S440,25 480,45 S555,20 600,29"/>
+                <path class="profit-line" d="M0,166 C45,159 76,147 120,153 S198,126 240,136 S317,105 360,118 S440,83 480,96 S555,73 600,78"/>
+              </svg>
+              <div class="x-axis"><span>Mar</span><span>Abr</span><span>Mai</span><span>Jun</span><span>Jul</span><span>Ago</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel actions-panel">
+          <div class="panel-head"><div><h2>Acesso rápido</h2><p>O que você quer fazer?</p></div></div>
+          <div class="quick-grid">
+            <button data-action="Produto"><span class="lilac">◇</span><strong>Novo produto</strong><small>Calcule custos e preço</small></button>
+            <button data-action="Material"><span class="peach">▤</span><strong>Novo material</strong><small>Atualize seu estoque</small></button>
+            <button data-action="Fornecedor"><span class="mint">♙</span><strong>Novo fornecedor</strong><small>Cadastre seus parceiros</small></button>
+            <button data-action="Taxa"><span class="yellow">％</span><strong>Configurar taxas</strong><small>Shopee e outros canais</small></button>
+          </div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel orders" id="pedidos">
+          <div class="panel-head"><div><h2>Pedidos recentes</h2><p>Últimas encomendas recebidas</p></div><a href="#">Ver todos →</a></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Produto</th><th>Entrega</th><th>Valor</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><strong>#1048</strong></td><td><span class="client pink">JC</span>Juliana Costa</td><td>Toalha de banho bordada</td><td>06 Ago</td><td><strong>R$ 89,90</strong></td><td><span class="status production">Em produção</span></td></tr>
+              <tr><td><strong>#1047</strong></td><td><span class="client blue">AS</span>Ana Souza</td><td>Kit fraldas personalizadas</td><td>08 Ago</td><td><strong>R$ 124,00</strong></td><td><span class="status waiting">Aguardando</span></td></tr>
+              <tr><td><strong>#1046</strong></td><td><span class="client green">MP</span>Marina Prado</td><td>Necessaire floral</td><td>10 Ago</td><td><strong>R$ 59,90</strong></td><td><span class="status ready">Pronto</span></td></tr>
+            </tbody>
+          </table></div>
+        </article>
+
+        <article class="panel channels" id="taxas">
+          <div class="panel-head"><div><h2>Vendas por canal</h2><p>Distribuição deste mês</p></div><button aria-label="Mais opções">•••</button></div>
+          <div class="donut-row">
+            <div class="donut"><div><strong>42</strong><small>vendas</small></div></div>
+            <div class="channel-list">
+              <div><span><i class="dot purple"></i>Shopee</span><strong>52%</strong></div>
+              <div><span><i class="dot coral"></i>Instagram</span><strong>31%</strong></div>
+              <div><span><i class="dot gold"></i>Direto</span><strong>17%</strong></div>
+            </div>
+          </div>
+          <div class="fee-note"><span>％</span><p><strong>Taxas Shopee este mês</strong><small>R$ 284,60 descontados das vendas</small></p><a href="#">Detalhes</a></div>
+        </article>
+      </section>
+    </main>
+
+    <dialog id="action-dialog">
+      <button class="dialog-close" aria-label="Fechar">×</button>
+      <span class="dialog-icon">✦</span>
+      <h2 id="dialog-title">Novo pedido</h2>
+      <p>Esse espaço está pronto para receber o formulário completo do seu ateliê.</p>
+      <button class="primary dialog-ok">Entendi</button>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
